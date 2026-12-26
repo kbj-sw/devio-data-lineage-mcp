@@ -1,0 +1,5 @@
+1 sales_graph_demo.raw_orders[coupon_amount] -> sales_graph_demo.orders[net_amount] OTHER
+2 sales_graph_demo.orders[net_amount] -> sales_graph_demo.daily_sales[sales] OTHER
+2 sales_graph_demo.orders[net_amount] -> sales_graph_demo.customer_ltv[ltv] OTHER
+3 sales_graph_demo.daily_sales[sales] -> sales_graph_demo.monthly_report[monthly_sales] OTHER
+4 links

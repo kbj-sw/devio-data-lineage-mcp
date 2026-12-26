@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "data-lineage": {
+      "type": "http",
+      "url": "https://asia-northeast1-datalineage.googleapis.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LINEAGE_TOKEN}",
+        "x-goog-user-project": "${GCP_PROJECT}"
+      }
+    }
+  }
+}

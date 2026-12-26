@@ -1,0 +1,129 @@
+# model: claude-sonnet-5-6
+# mcp_servers: ['data-lineage']
+
+## tool_use: ToolSearch
+{
+  "query": "select:mcp__data-lineage__search_lineage,mcp__data-lineage__list_runs"
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders",
+          "field": [
+            "coupon_amount"
+          ]
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 100,
+    "maxResults": 10000
+  }
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders"
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 100,
+    "maxResults": 10000
+  }
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-72ce73c482cca73eca1922e26eb34970"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/f5cf7b3ca1612b9a58a8a4f23867196e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-29c3d15e28da4f347ee353f5d5a2f33e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/a41e5eea7bc4c490891835419eea9af3"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/e1b79a4829035a9e564414e20ebbad60"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/68c145d4e54743edc9188bb85cdeb3e5"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/309b437c785202d25db1d48bdcefe6f0"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-c0fc245cb5c431a01ac895f28ab23fa2"
+}
+
+## result
+`raw_orders.coupon_amount` の下流には、テーブル・ビューが4つとグラフが1つあります。**`monthly_report` は Dataform ではなく別のジョブで作られているため、Dataform を再実行しただけでは更新されないと考えられます。**
+
+## 影響を受けるもの（`your-project-id.sales_graph_demo`）
+
+| 段 | 対象 | 影響を受ける列 | 元の列 | 作っている処理 |
+|---|---|---|---|---|
+| 1 | `orders` | `net_amount` | `raw_orders.coupon_amount` | Dataform |
+| 2 | `daily_sales` | `sales` | `orders.net_amount` | Dataform |
+| 2 | `customer_ltv` | `ltv` | `orders.net_amount` | Dataform |
+| 2 | `SalesGraph`（グラフ） | **列は不明** | `orders`（テーブル単位） | Dataform |
+| 3 | `monthly_report` | `monthly_sales` | `daily_sales.sales` | BigQuery のジョブ（`bq` コマンドによるものと推定） |
+
+## 処理の根拠
+- **Dataform の4つ:** ジョブ ID が `dataform-gcp-…` で、同じワークフロー実行（`1798078989-f9154610-348c-44c5-bc70-658d48f64379`、2026-12-24 11:23 JST 頃）に含まれています。BigQuery パイプラインも同じ形で記録されるため、どのリポジトリやパイプラインかは特定できていません。
+- **子ジョブ:** `orders`、`daily_sales`、`customer_ltv` には `script_job_…` という BigQuery のスクリプトジョブも記録されています。最新分は時刻が上の実行と重なるので、Dataform の子ジョブとみています。それ以前の 11:17〜11:21 の実行が何から起動されたかは分かりません。
+- **`monthly_report`:** 記録されている実行は 11:21 の `bqjob_r3d5783587867137b_000001a2a5daec00_1` の1件だけです。最新の Dataform 実行より前なので、定期実行の有無や実行者を確認してください。
+
+## 変更前に確認したいこと
+- **`SalesGraph`:** グラフは列単位の情報が取れませんでした。グラフ定義が `orders.net_amount` を参照しているか確認してください。
+- **計算式:** SQL は見ていません。`net_amount` が税抜の金額から `coupon_amount` を引く式なら、税込と税抜が混ざります。その場合は `orders` の変換で税抜に戻すなどの対応が必要です。
+
+## 調査の範囲
+- 調べたのは Data Lineage の `asia-northeast1` の記録だけです。テーブル定義や SQL は確認しておらず、各対象がテーブルかビューかも区別できていません。
+- 次のものは一覧に出ない可能性があります。
+  - BI ツールやアプリが読み取るだけの利用
+  - 他のリージョンでの利用
+  - 保持期間（通常30日）内に実行されていない処理
+
+リネージの参照だけを行い、データは変更していません。
+
+# num_turns: 12  duration_ms: 32214

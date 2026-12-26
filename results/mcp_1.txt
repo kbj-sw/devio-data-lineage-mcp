@@ -1,0 +1,136 @@
+# model: claude-sonnet-5-6
+# mcp_servers: ['data-lineage']
+
+## tool_use: ToolSearch
+{
+  "query": "select:mcp__data-lineage__search_lineage,mcp__data-lineage__list_runs"
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders",
+          "field": [
+            "coupon_amount"
+          ]
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 100,
+    "maxResults": 10000
+  }
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders"
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 100,
+    "maxResults": 10000
+  }
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-72ce73c482cca73eca1922e26eb34970"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/f5cf7b3ca1612b9a58a8a4f23867196e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-29c3d15e28da4f347ee353f5d5a2f33e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/a41e5eea7bc4c490891835419eea9af3"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/e1b79a4829035a9e564414e20ebbad60"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/68c145d4e54743edc9188bb85cdeb3e5"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-c0fc245cb5c431a01ac895f28ab23fa2"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/309b437c785202d25db1d48bdcefe6f0"
+}
+
+## result
+## 調査結果: `raw_orders.coupon_amount` を税込にした場合の影響範囲
+
+データリネージを参照しただけで、データは変更していません。影響先はテーブル・ビュー4つとグラフ1つです(名前はすべて `your-project-id.sales_graph_demo` 配下)。
+
+```
+raw_orders.coupon_amount
+ └─ orders.net_amount
+     ├─ daily_sales.sales
+     │    └─ monthly_report.monthly_sales
+     ├─ customer_ltv.ltv
+     └─ SalesGraph(プロパティは未特定)
+```
+
+| # | 対象 | 影響する列 | 作っている処理 |
+|---|---|---|---|
+| 1 | `orders` | `net_amount` | Dataform(BigQuery パイプライン)のワークフロー実行 |
+| 2 | `daily_sales` | `sales` | 同上 |
+| 3 | `customer_ltv` | `ltv` | 同上 |
+| 4 | `SalesGraph`(グラフ) | 列単位の情報なし(`orders` を参照) | 同上 |
+| 5 | `monthly_report` | `monthly_sales` | **Dataform ではない BigQuery ジョブ**。ジョブID `bqjob_r3d5783587867137b_000001a2a5daec00_1` の形式から、`bq` コマンドでの実行と推定 |
+
+### 処理の根拠
+- **1〜4:** Dataform の実行記録があります。ワークフロー実行IDはいずれも `1798078989-f9154610-348c-44c5-bc70-658d48f64379` です。
+- **1〜3の別の記録:** `script_job_…_3` というジョブも記録されています。直近分は Dataform の実行時間内に収まるため、Dataform のスクリプトの子ジョブと推定しています。
+- **それ以前の実行:** `script_job_…` は 12/24 の 11:17、11:19、11:21(日本時間)にも実行されています。これらが何から起動されたかは、今回の情報ではわかりません。
+
+### 変更時の注意
+- **`monthly_report` は別途の再実行が必要になりそうです。** 記録上の実行は 12/24 11:21 の1回だけで、11:23 の Dataform 実行には含まれていません。現時点でも、参照元の `daily_sales` より古い状態です。Dataform を流し直すだけでは、税込の値が反映されないおそれがあります。
+- **`net_amount` の計算式を確認してください。** SQL は見ていませんが、他の金額が税抜のまま `coupon_amount` だけ税込になると、計算で税抜と税込が混ざる可能性があります。
+- **過去分の扱いを決めてください。** 一部の期間だけを税込にすると、`ltv` や月次の集計に両方の基準が混在します。
+
+### 調査の限界
+- **調べた範囲:** `asia-northeast1` のリネージに記録された依存関係だけです。BI ツール、スプレッドシート、結果を保存しないクエリ、記録が残っていない処理は漏れる可能性があります。
+- **テーブルかビューか:** 各対象の種別は確認していません。
+- **SQL とグラフ定義:** 中身を読む手段がなかったため未確認です。`SalesGraph` のどのプロパティが `net_amount` を使うかは、グラフの定義を見れば特定できます。
+- **ジョブの起動元:** `INFORMATION_SCHEMA.JOBS` で `parent_job_id`、`labels`、`user_email` を見れば、上の推定を確かめられます。
+
+# num_turns: 12  duration_ms: 30654

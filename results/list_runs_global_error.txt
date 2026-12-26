@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "content": [
+      {
+        "text": "Location projects/PROJECT_NUMBER/locations/asia-northeast1/processes/f5cf7b3ca1612b9a58a8a4f23867196e needs to be ”global” but was: ”asia-northeast1”",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

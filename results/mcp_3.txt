@@ -1,0 +1,148 @@
+# model: claude-sonnet-5-6
+# mcp_servers: ['data-lineage']
+
+## tool_use: ToolSearch
+{
+  "query": "select:mcp__data-lineage__search_lineage,mcp__data-lineage__list_runs"
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders",
+          "field": [
+            "coupon_amount"
+          ]
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 20,
+    "maxResults": 1000
+  }
+}
+
+## tool_use: mcp__data-lineage__search_lineage
+{
+  "parent": "projects/your-project-id/locations/asia-northeast1",
+  "locations": [
+    "asia-northeast1"
+  ],
+  "rootCriteria": {
+    "entities": {
+      "entities": [
+        {
+          "fullyQualifiedName": "bigquery:your-project-id.sales_graph_demo.raw_orders"
+        }
+      ]
+    }
+  },
+  "direction": "DOWNSTREAM",
+  "limits": {
+    "maxDepth": 20,
+    "maxProcessPerLink": 20,
+    "maxResults": 1000
+  }
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-72ce73c482cca73eca1922e26eb34970"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/f5cf7b3ca1612b9a58a8a4f23867196e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-29c3d15e28da4f347ee353f5d5a2f33e"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/a41e5eea7bc4c490891835419eea9af3"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/e1b79a4829035a9e564414e20ebbad60"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/68c145d4e54743edc9188bb85cdeb3e5"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-c0fc245cb5c431a01ac895f28ab23fa2"
+}
+
+## tool_use: mcp__data-lineage__list_runs
+{
+  "parent": "projects/PROJECT_NUMBER/locations/asia-northeast1/processes/309b437c785202d25db1d48bdcefe6f0"
+}
+
+## result
+`coupon_amount` を税込にすると、記録上は下流の **4つのオブジェクトの列** に影響します。加えて、`orders` を参照する **グラフ `SalesGraph`** も影響候補です。Data Lineage（asia-northeast1）を参照しただけで、データは変更していません。
+
+## 影響一覧
+
+起点は `raw_orders.coupon_amount` です。
+
+| 段 | オブジェクト | 影響する列 | 直接の参照元 | 作成している処理 |
+|---|---|---|---|---|
+| 1 | `orders` | `net_amount` | `raw_orders.coupon_amount` | **Dataform** |
+| 2 | `daily_sales` | `sales` | `orders.net_amount` | **Dataform** |
+| 2 | `customer_ltv` | `ltv` | `orders.net_amount` | **Dataform**（下の注を参照） |
+| 2 | `SalesGraph`（グラフ） | **列は不明** | `orders`（テーブル単位の記録のみ） | **Dataform** |
+| 3 | `monthly_report` | `monthly_sales` | `daily_sales.sales` | **BigQuery ジョブ**（Dataform ではない） |
+
+オブジェクトはすべて `your-project-id.sales_graph_demo` 内です。
+
+## 処理の根拠（直近の実行、2026-12-24 日本時間）
+
+- **Dataform**: `orders`、`daily_sales`、`customer_ltv`、`SalesGraph` は、同じワークフロー実行 `1798078989-f9154610-348c-44c5-bc70-658d48f64379` に紐づいています（11:23頃）。
+- **スクリプトの子ジョブ**: `orders`、`daily_sales`、`customer_ltv` の列の記録は、`script_job_…_3` というジョブ側にあります。実行時刻が重なるので、Dataform が発行したスクリプトの一部と推定しています。
+- **`customer_ltv` の注**: Dataform と子ジョブの両方から `orders` → `customer_ltv` の記録があります。
+- **`monthly_report`**: ジョブ `bqjob_r3d5783587867137b_000001a2a5daec00_1`（11:21）です。ID の形式から、`bq` コマンドで実行されたと推定します。
+
+## 変更時の注意
+
+1. **`monthly_report` は更新が漏れる可能性があります。** 記録にある実行は11:21の1回だけで、11:23の Dataform 実行より前です。Dataform を再実行しても更新されないと考えられるので、誰がどう再実行するかを確認してください。
+2. **税抜と税込が混ざる可能性があります。** `net_amount` の計算式は確認していません。他の金額列が税抜のままなら、式の修正が必要かもしれません。
+3. **過去データとの混在**: 一部の期間だけ税込にすると、`ltv` や月次の集計で新旧の基準が混ざります。
+
+## 確認できていないこと
+
+今回使えたのはリネージの参照だけで、SQL やスキーマは読んでいません。
+
+- **テーブルかビューか**: 各オブジェクトの種類は未確認です。
+- **`SalesGraph` の列**: `net_amount` をプロパティに含むかは分かりません。
+- **リネージに出ない利用**: 他リージョン、BI ツール、エクスポート先などは、この結果に含まれない可能性があります。条件や結合だけに列を使う処理も、漏れる可能性があります。
+
+種類とグラフの定義は、次の参照クエリで確認できます。
+
+```sql
+SELECT table_name, table_type, ddl
+FROM `your-project-id.sales_graph_demo.INFORMATION_SCHEMA.TABLES`;
+
+SELECT *
+FROM `your-project-id.sales_graph_demo.INFORMATION_SCHEMA.PROPERTY_GRAPHS`;
+```
+
+結果か Dataform の定義ファイルを共有してもらえれば、グラフの列と計算式まで確定します。
+
+# num_turns: 12  duration_ms: 31444

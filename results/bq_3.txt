@@ -1,0 +1,129 @@
+# model: claude-sonnet-5-6
+# mcp_servers: []
+
+## tool_use: Bash
+cd /path/to/tmp; ls -la; which bq gcloud; gcloud config list 2>/dev/null; bq show --format=prettyjson your-project-id:sales_graph_demo.raw_orders
+
+## tool_use: Bash
+bq show --format=prettyjson your-project-id:sales_graph_demo.raw_orders
+
+## tool_use: Bash
+P=your-project-id; bq ls --project_id=$P --format=prettyjson | grep datasetId; echo ---; bq ls --max_results=1000 $P:sales_graph_demo
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson --max_rows=500 "SELECT creation_time, job_id, user_email, job_type, statement_type, state, error_result.message AS error, parent_job_id, labels, destination_table, referenced_tables, query FROM \`your-project-id.region-asia-northeast1\`.INFORMATION_SCHEMA.JOBS_BY_PROJECT WHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 180 DAY) AND (query LIKE '%sales_graph%' OR destination_table.dataset_id LIKE 'sales_graph%' OR EXISTS(SELECT 1 FROM UNNEST(referenced_tables) r WHERE r.dataset_id LIKE 'sales_graph%')) AND IFNULL(statement_type,'') != 'SELECT' ORDER BY creation_time"
+
+## tool_use: Bash
+cd /path/to/d26e6479-589a-401a-a0d2-d6fa021c6f53/tool-results/ && python3 -I -c '
+import json,sys,collections
+d=json.load(open("bl3v0l8xn.txt"))
+print(len(d))
+seen={}
+for j in d:
+    dt=j["destination_table"]
+    k=(j["statement_type"], j["query"])
+    seen.setdefault(k,[]).append(j)
+print(len(seen))
+for (st,q),js in seen.items():
+    j=js[-1]
+    dt=j["destination_table"]
+    print("=====",len(js),st,j["job_type"],j["state"],j["error"],j["creation_time"],j["job_id"],j["user_email"],j["labels"],"DEST",dt and dt["dataset_id"]+"."+dt["table_id"],"REFS",[r["dataset_id"]+"."+r["table_id"] for r in j["referenced_tables"]])
+    if not j["parent_job_id"]: print((q or "")[:2500])
+    else: print((q or "")[:700])
+'
+
+## tool_use: Bash
+bq ls --project_id=your-project-id; echo ---; bq ls --max_results=1000 'your-project-id:sales_graph_demo'
+
+## tool_use: Bash
+jq -r '.[] | select(.parent_job_id==null) | "=== \(.creation_time) \(.job_id) \(.statement_type) \(.state) err=\(.error) labels=\(.labels|tostring)\n\(.query[0:1500])"' /path/to/d26e6479-589a-401a-a0d2-d6fa021c6f53/tool-results/bl3v0l8xn.txt
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson --max_rows=500 'SELECT table_schema, table_name, table_type, ddl FROM `your-project-id`.`region-asia-northeast1`.INFORMATION_SCHEMA.TABLES WHERE table_schema LIKE "sales_graph%" OR REGEXP_CONTAINS(ddl, r"sales_graph|raw_orders") ORDER BY 1,2'
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson 'SELECT * FROM `your-project-id`.`region-asia-northeast1`.INFORMATION_SCHEMA.PROPERTY_GRAPHS'
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson --max_rows=100 'SELECT table_name, table_type, ddl FROM `your-project-id`.sales_graph_demo.INFORMATION_SCHEMA.TABLES ORDER BY 1'
+
+## tool_use: Bash
+jq -r '[.[] | select(.statement_type!="SCRIPT")] | group_by([.destination_table.table_id, .statement_type, (.query|.[0:3000])]) | map(.[-1]) | sort_by(.creation_time) | .[] | select(.statement_type|test("GRANT|SCHEMA")|not) | "=== \(.creation_time) \(.job_id) \(.statement_type) parent=\(.parent_job_id) err=\(.error) user=\(.user_email) labels=\([.labels[]?|"\(.key)=\(.value)"]|join(",")) dest=\(.destination_table.dataset_id).\(.destination_table.table_id) refs=\([.referenced_tables[]?|.table_id]|join(","))\n\(.query[0:600])"' /path/to/d26e6479-589a-401a-a0d2-d6fa021c6f53/tool-results/bl3v0l8xn.txt | head -c 28000
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson --max_rows=300 'SELECT job_type, statement_type, user_email, TO_JSON_STRING(labels) AS labels, destination_table.dataset_id AS dest_ds, destination_table.table_id AS dest_tbl, ARRAY_TO_STRING(ARRAY(SELECT CONCAT(r.dataset_id,".",r.table_id) FROM UNNEST(referenced_tables) r ORDER BY 1), ",") AS refs, COUNT(*) AS n, MAX(creation_time) AS last_time, ANY_VALUE(SUBSTR(query,0,300)) AS sample FROM `your-project-id`.`region-asia-northeast1`.INFORMATION_SCHEMA.JOBS_BY_PROJECT WHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 180 DAY) AND (job_type != "QUERY" OR statement_type = "SELECT") AND (job_type != "QUERY" OR EXISTS(SELECT 1 FROM UNNEST(referenced_tables) r WHERE r.dataset_id = "sales_graph_demo") OR REGEXP_CONTAINS(query, r"(?i)sales_?graph")) AND IFNULL(query,"") NOT LIKE "%INFORMATION_SCHEMA%" GROUP BY 1,2,3,4,5,6,7 ORDER BY last_time'
+
+## tool_use: Bash
+bq ls --transfer_config --transfer_location=asia-northeast1 --project_id=your-project-id --format=prettyjson
+
+## tool_use: Bash
+for d in $(bq ls --project_id=your-project-id --format=json --max_results=1000 | jq -r '.[].datasetReference.datasetId'); do out=$(bq query --project_id=your-project-id --use_legacy_sql=false --format=csv "SELECT table_name, table_type FROM \`your-project-id\`.${d}.INFORMATION_SCHEMA.TABLES WHERE REGEXP_CONTAINS(ddl, r'sales_graph_demo')" 2>&1); echo "## ${d}: $(echo "$out" | head -20)"; done
+
+## tool_use: Bash
+curl -sS -H "Authorization: Bearer $(gcloud auth print-access-token)" "https://dataform.googleapis.com/v1/projects/your-project-id/locations/asia-northeast1/repositories"
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson 'SELECT table_schema, table_name FROM `your-project-id`.`region-asia-northeast1`.INFORMATION_SCHEMA.VIEWS WHERE CONTAINS_SUBSTR(view_definition, "sales_graph_demo")'
+
+## tool_use: Bash
+ls -la /path/to/tmp
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson 'SELECT table_name, column_name, description FROM `your-project-id`.sales_graph_demo.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS WHERE description IS NOT NULL'
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=csv --max_rows=100 'SELECT schema_name FROM `your-project-id`.`region-asia-northeast1`.INFORMATION_SCHEMA.SCHEMATA ORDER BY 1'
+
+## tool_use: Bash
+bq query --project_id=your-project-id --location=asia-northeast1 --use_legacy_sql=false --format=prettyjson 'SELECT table_schema, table_name FROM (
+SELECT table_schema, table_name, view_definition AS d FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+UNION ALL SELECT table_schema, table_name, view_definition FROM `your-project-id`.other_dataset.INFORMATION_SCHEMA.VIEWS
+) WHERE CONTAINS_SUBSTR(d, "sales_graph_demo")'
+
+## result
+`coupon_amount` の変更で値が変わるのは、`orders.net_amount` と、そこから作られるテーブル2つ、ビュー1つ、プロパティグラフ2つです。データや定義は変更していません（実行したのはメタデータの参照と SELECT だけです）。
+
+## 影響の流れ
+```
+raw_orders.coupon_amount
+ └ orders.net_amount
+     ├ daily_sales.sales ─ monthly_report.monthly_sales
+     ├ customer_ltv.ltv
+     └ SalesGraph / SalesGraphNoRef の net_amount, total_sales
+```
+
+## 影響を受けるもの（すべて `sales_graph_demo`）
+
+| 対象 | 種類 | 影響を受ける列 | 計算 | 作っている処理 |
+|---|---|---|---|---|
+| `orders` | テーブル | `net_amount` | `SUM(item_amount) - coupon_amount` | Dataform（`sales-graph-demo`、アクション `orders`） |
+| `daily_sales` | テーブル | `sales` | `SUM(net_amount)`（`paid` のみ） | Dataform（`daily_sales`） |
+| `customer_ltv` | ビュー | `ltv` | `SUM(net_amount)`（`paid` のみ） | Dataform（`customer_ltv`） |
+| `monthly_report` | テーブル | `monthly_sales` | `daily_sales.sales` の月次合計 | **Dataform の外**。手動実行の BigQuery ジョブ（CTAS） |
+| `SalesGraph` | プロパティグラフ | `Orders.net_amount`、`Orders.total_sales` | `total_sales` は `SUM(net_amount)` のメジャー | Dataform（`salesgraph`） |
+| `SalesGraphNoRef` | プロパティグラフ | 同上 | 同上 | **Dataform の外**。手動実行の BigQuery ジョブ |
+
+件数の列（`order_count`、`monthly_report.orders`）と、`order_items`、`customers`、`products` は変わりません。
+
+過去のクエリでは、`orders.net_amount` の参照と、両グラフの `total_sales` の集計が手動で実行されていました。
+
+## 変更前に確認してほしいこと
+- **税抜と税込が混ざります。** グラフの説明には `net_amount` が「税抜の注文金額」と書かれた版があり、`item_amount`（`list_price` 由来）は税抜と推測されます。その場合、クーポンだけ税込にすると「税抜の金額 − 税込の値引き」になります。`net_amount` を税抜のまま保つなら、`orders` の計算でクーポンを税抜に戻す必要があります。
+- **説明文が2つのグラフで違います。** `SalesGraphNoRef` は「税抜の注文金額（クーポン値引き後）」、現在の `SalesGraph` は「税抜」のない「クーポン値引き後の注文金額」です。
+- **`monthly_report` は Dataform を実行しても更新されません。** `daily_sales` の更新後に作り直す必要があります。SQL のコメントにはスケジュールクエリの想定とありますが、`asia-northeast1` の転送設定には該当がありませんでした。
+
+**変化の目安**（税率10%と仮定した場合）: クーポンがあるのは注文 1002（200→220）と 1005（300→330）で、どちらも `paid` です。`net_amount` はそれぞれ20、30減ります。`daily_sales` は12/2と12/5、`monthly_report` は12月が合計50、`ltv` は顧客ID 2 が50減ります。
+
+## 調べられていない範囲
+- **Dataform の定義ファイル:** API の呼び出しに承認が必要で、読んでいません。上の内容は実行されたジョブの SQL が根拠なので、未実行の定義や実行スケジュールは未確認です。
+- **他からの参照:** `asia-northeast1` の他データセットのビューに参照はありませんでした。他プロジェクト、BI ツールの保存済みの定義、Data Lineage は確認していません。
+- **ジョブ履歴:** このプロジェクトの直近180日分が対象です。
+
+# num_turns: 21  duration_ms: 88160

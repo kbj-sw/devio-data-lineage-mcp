@@ -1,0 +1,22 @@
+1 sales_graph_demo.raw_orders -> sales_graph_demo.orders 
+    origin: {"name": "projects/PROJECT_NUMBER/locations/asia-northeast1/repositories/sales-graph-demo"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/f5cf7b3ca1612b9a58a8a4f23867196e
+    origin: {"name": "your-project-id:asia-northeast1.script_job_3b83701aa83a74baaf345cc0c64d9a08_3", "sourceType": "BIGQUERY"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-72ce73c482cca73eca1922e26eb34970
+2 sales_graph_demo.orders -> sales_graph_demo.customer_ltv 
+    origin: {"name": "projects/PROJECT_NUMBER/locations/asia-northeast1/repositories/sales-graph-demo"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/68c145d4e54743edc9188bb85cdeb3e5
+    origin: {"name": "your-project-id:asia-northeast1", "sourceType": "BIGQUERY"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/e1b79a4829035a9e564414e20ebbad60
+2 sales_graph_demo.orders -> sales_graph_demo.daily_sales 
+    origin: {"name": "projects/PROJECT_NUMBER/locations/asia-northeast1/repositories/sales-graph-demo"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/a41e5eea7bc4c490891835419eea9af3
+    origin: {"name": "your-project-id:asia-northeast1.script_job_1eab6df5d1d543842462065a59963ef7_3", "sourceType": "BIGQUERY"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-29c3d15e28da4f347ee353f5d5a2f33e
+2 sales_graph_demo.orders -> sales_graph_demo.SalesGraph 
+    origin: {"name": "projects/PROJECT_NUMBER/locations/asia-northeast1/repositories/sales-graph-demo"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/309b437c785202d25db1d48bdcefe6f0
+3 sales_graph_demo.daily_sales -> sales_graph_demo.monthly_report 
+    origin: {"name": "your-project-id:asia-northeast1.bqjob_r3d5783587867137b_000001a2a5daec00_1", "sourceType": "BIGQUERY"}
+    process: projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-c0fc245cb5c431a01ac895f28ab23fa2
+5 links

@@ -1,0 +1,9 @@
+# 2026-12-26 22:44 JST に実行（SalesGraphNoRef の作成は 2026-12-24 11:18 JST）
+$ python lineage.py search sales_graph_demo.orders
+1 sales_graph_demo.orders -> sales_graph_demo.customer_ltv
+1 sales_graph_demo.orders -> sales_graph_demo.daily_sales
+1 sales_graph_demo.orders -> sales_graph_demo.SalesGraph
+2 sales_graph_demo.daily_sales -> sales_graph_demo.monthly_report
+4 links
+$ python lineage.py search sales_graph_demo.SalesGraphNoRef --upstream
+0 links

@@ -1,0 +1,74 @@
+[
+  {
+    "insertId": "18ynbjgd2tei",
+    "jsonPayload": {
+      "@type": "type.googleapis.com/google.cloud.dataform.logging.v1.LineageEmissionLogEntry",
+      "actionTarget": "your-project-id.sales_graph_demo.daily_sales",
+      "errorMessage": "Service account sales-graph-demo@your-project-id.iam.gserviceaccount.com lacks datalineage.locations.processOpenLineageMessage (roles/datalineage.producer) in project PROJECT_NUMBER. Grant roles/datalineage.producer to emit lineage. Skipping lineage emission for the remainder of this workflow invocation.",
+      "eventType": "COMPLETE",
+      "outcome": "SKIPPED",
+      "skipReason": "PERMISSION_DENIED",
+      "workflowInvocationId": "1798078898-35d63448-e019-4b3f-b62b-f28bbf842b38"
+    },
+    "logName": "projects/your-project-id/logs/dataform.googleapis.com%2Flineage_emission",
+    "receiveTimestamp": "2026-12-24T02:21:56.729173774Z",
+    "resource": {
+      "labels": {
+        "location": "asia-northeast1",
+        "repository_id": "sales-graph-demo",
+        "resource_container": "PROJECT_NUMBER"
+      },
+      "type": "dataform.googleapis.com/Repository"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-24T02:21:55.798406073Z"
+  },
+  {
+    "insertId": "102k022d2ux6",
+    "jsonPayload": {
+      "@type": "type.googleapis.com/google.cloud.dataform.logging.v1.LineageEmissionLogEntry",
+      "actionTarget": "your-project-id.sales_graph_demo.customer_ltv",
+      "errorMessage": "Service account sales-graph-demo@your-project-id.iam.gserviceaccount.com lacks datalineage.locations.processOpenLineageMessage (roles/datalineage.producer) in project PROJECT_NUMBER. Grant roles/datalineage.producer to emit lineage. Skipping lineage emission for the remainder of this workflow invocation.",
+      "eventType": "COMPLETE",
+      "outcome": "SKIPPED",
+      "skipReason": "PERMISSION_DENIED",
+      "workflowInvocationId": "1798078898-35d63448-e019-4b3f-b62b-f28bbf842b38"
+    },
+    "logName": "projects/your-project-id/logs/dataform.googleapis.com%2Flineage_emission",
+    "receiveTimestamp": "2026-12-24T02:21:54.653290295Z",
+    "resource": {
+      "labels": {
+        "location": "asia-northeast1",
+        "repository_id": "sales-graph-demo",
+        "resource_container": "PROJECT_NUMBER"
+      },
+      "type": "dataform.googleapis.com/Repository"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-24T02:21:54.551495856Z"
+  },
+  {
+    "insertId": "14o8oectrq",
+    "jsonPayload": {
+      "@type": "type.googleapis.com/google.cloud.dataform.logging.v1.LineageEmissionLogEntry",
+      "actionTarget": "your-project-id.sales_graph_demo.SalesGraph",
+      "errorMessage": "Service account sales-graph-demo@your-project-id.iam.gserviceaccount.com lacks datalineage.locations.processOpenLineageMessage (roles/datalineage.producer) in project PROJECT_NUMBER. Grant roles/datalineage.producer to emit lineage. Skipping lineage emission for the remainder of this workflow invocation.",
+      "eventType": "COMPLETE",
+      "outcome": "SKIPPED",
+      "skipReason": "PERMISSION_DENIED",
+      "workflowInvocationId": "1798078898-35d63448-e019-4b3f-b62b-f28bbf842b38"
+    },
+    "logName": "projects/your-project-id/logs/dataform.googleapis.com%2Flineage_emission",
+    "receiveTimestamp": "2026-12-24T02:21:53.271518647Z",
+    "resource": {
+      "labels": {
+        "location": "asia-northeast1",
+        "repository_id": "sales-graph-demo",
+        "resource_container": "PROJECT_NUMBER"
+      },
+      "type": "dataform.googleapis.com/Repository"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-24T02:21:52.829922149Z"
+  }
+]

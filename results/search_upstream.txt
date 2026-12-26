@@ -1,0 +1,8 @@
+1 sales_graph_demo.daily_sales -> sales_graph_demo.monthly_report 
+2 sales_graph_demo.orders -> sales_graph_demo.daily_sales 
+3 sales_graph_demo.order_items -> sales_graph_demo.orders 
+3 sales_graph_demo.raw_orders -> sales_graph_demo.orders 
+4 sales_graph_demo.raw_order_items -> sales_graph_demo.order_items 
+4 sales_graph_demo.products -> sales_graph_demo.order_items 
+5 sales_graph_demo.raw_products -> sales_graph_demo.products 
+7 links

@@ -1,0 +1,14 @@
+1 sales_graph_demo.raw_orders[status] -> sales_graph_demo.orders[status] EXACT_COPY
+2 sales_graph_demo.orders[status] -> sales_graph_demo.daily_sales[order_date] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.daily_sales[sales] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.daily_sales[order_count] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.customer_ltv[name] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.customer_ltv[order_count] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.customer_ltv[ltv] OTHER
+2 sales_graph_demo.orders[status] -> sales_graph_demo.customer_ltv[customer_id] OTHER
+3 sales_graph_demo.daily_sales[sales] -> sales_graph_demo.monthly_report[monthly_sales] OTHER
+3 sales_graph_demo.daily_sales[order_date] -> sales_graph_demo.monthly_report[month] OTHER
+3 sales_graph_demo.daily_sales[order_count] -> sales_graph_demo.monthly_report[orders] OTHER
+3 sales_graph_demo.daily_sales[order_date] -> sales_graph_demo.monthly_report[orders] OTHER
+3 sales_graph_demo.daily_sales[order_date] -> sales_graph_demo.monthly_report[monthly_sales] OTHER
+13 links

@@ -1,0 +1,3 @@
+# 2026-12-26 22:44 JST に実行。グローバルのエンドポイントで asia-northeast1 の処理を list_runs に渡した結果
+ヘッダーなし: Location projects/PROJECT_NUMBER/locations/asia-northeast1/processes/sh-c0fc245cb5c431a01ac895f28ab23fa2 needs to be ”global” but was: ”asia-northeast1”
+Mcp-Param-Region: asia-northeast1: 成功（displayName: bqjob_r3d5783587867137b_000001a2a5daec00_1）
